@@ -1,0 +1,71 @@
+# 01gate CLI, IDE & Agent Starter Configs
+
+Ready-to-use configuration templates and minimal Python harnesses for routing **Claude Code CLI**, **OpenAI Codex CLI**, **Cursor**, **Roo Code**, **Cline**, **OpenCode**, and custom AI agents through **[01gate](https://01gate.com/)** at **30% of official provider pricing (70% OFF)**.
+
+## Why Use a Unified Multi-Model Gateway?
+
+- **One API key & balance** across 17 active frontier models (OpenAI GPT-6.2, Anthropic Claude 5.5 & Fable 5.2, Google Gemini 4 Argon, xAI Grok 4.7, DeepSeek V4.1 Flash, GLM-5.3, Qwen 3.8, Step-5).
+- **Native protocol support**:
+  - OpenAI Chat Completions & Responses: `https://api.01gate.com/v1`
+  - Anthropic Messages API (with prompt caching): `https://api.01gate.com`
+- **30% of official retail rates** (70% savings) on input, output, and cached tokens.
+
+Get your API key in 10 seconds via Telegram: [@api01gate_bot](https://t.me/api01gate_bot)
+
+---
+
+## December 2026 Active Models & Rates (USD / 1M tokens)
+
+| Model ID | Official (In / Out / Cache) | 01gate 30% (In / Out / Cache) |
+| --- | --- | --- |
+| `gpt-6.2-astra` | $8.00 / $40.00 / $0.40 | **$2.40 / $12.00 / $0.12** |
+| `gpt-6.2-sol` | $2.00 / $10.00 / $0.10 | **$0.60 / $3.00 / $0.03** |
+| `gpt-6.1-terra` | $1.00 / $5.00 / $0.05 | **$0.30 / $1.50 / $0.015** |
+| `gpt-6-luna` | $0.10 / $0.50 / $0.01 | **$0.03 / $0.15 / $0.003** |
+| `claude-fable-5-2` | $8.00 / $40.00 / $0.20 | **$2.40 / $12.00 / $0.06** |
+| `claude-opus-5-5` | $4.00 / $20.00 / $0.20 | **$1.20 / $6.00 / $0.06** |
+| `claude-sonnet-5-5` | $2.00 / $10.00 / $0.20 | **$0.60 / $3.00 / $0.06** |
+| `claude-haiku-5-5` | $0.10 / $0.50 / $0.01 | **$0.03 / $0.15 / $0.003** |
+| `gemini-4-argon` | $4.00 / $20.00 / $0.40 | **$1.20 / $6.00 / $0.12** |
+| `gemini-3.8-flash` | $0.75 / $3.75 / $0.075 | **$0.225 / $1.125 / $0.0225** |
+| `grok-4.7` | $2.00 / $6.00 / $0.50 | **$0.60 / $1.80 / $0.15** |
+| `deepseek-v4.1-flash` | $0.15 / $0.60 / $0.01 | **$0.045 / $0.18 / $0.003** |
+| `glm-5.3` | $1.40 / $4.40 / $0.26 | **$0.42 / $1.32 / $0.078** |
+| `glm-5.3-flash` | $0.15 / $0.50 / $0.03 | **$0.045 / $0.15 / $0.009** |
+| `qwen-3.8-27b` | $0.45 / $3.20 / $0.045 | **$0.135 / $0.96 / $0.0135** |
+| `qwen-3.8-flash-next` | $0.15 / $0.47 / $0.016 | **$0.045 / $0.141 / $0.0048** |
+| `step-5-preview` | $1.00 / $2.70 / $0.10 | **$0.30 / $0.81 / $0.03** |
+
+Full pricing details & long-context rules: [LLM API Pricing Guide (Dec 2026)](https://01gate.com/guides/llm-api-pricing/)
+
+---
+
+## Included Templates
+
+| Folder | Target Tool | Detailed Guide |
+| --- | --- | --- |
+| `claude-code/` | Claude Code CLI (`~/.claude/settings.json`) | [Claude Code & Codex CLI Setup](https://01gate.com/guides/claude-code-codex-cli-custom-gateway/) |
+| `codex-cli/` | OpenAI Codex CLI (`~/.codex/config.toml` + `auth.json`) | [Claude Code & Codex CLI Setup](https://01gate.com/guides/claude-code-codex-cli-custom-gateway/) |
+| `opencode/` | OpenCode / Continue.dev (`opencode.json`) | [Cursor, Roo Code & Cline Setup](https://01gate.com/guides/cursor-roo-cline-cheaper-api-setup/) |
+| `examples/claude_agent_harness.py` | Minimal Anthropic Messages API tool-calling loop with prompt caching | [Connect Claude to Your Agent Harness](https://01gate.com/guides/connect-claude-custom-agent-harness/) |
+| `examples/openai_streaming_fallback.py` | OpenAI SDK streaming + tiered Flash/Flagship fallback router | [Cut LLM API Costs by 70%](https://01gate.com/guides/cut-llm-api-costs-70-percent/) |
+
+## Quick Verification
+
+```bash
+export ZERO1GATE_API_KEY="sk-gateway-your-key"
+python examples/openai_streaming_fallback.py
+```
+
+## Documentation & Engineering Playbooks
+
+- [How to Cut LLM API Costs by 70% in Production](https://01gate.com/guides/cut-llm-api-costs-70-percent/)
+- [OpenRouter Alternatives at 30% Official Pricing](https://01gate.com/guides/openrouter-alternatives-30-percent-pricing/)
+- [Cursor, Roo Code & Cline Setup Guide](https://01gate.com/guides/cursor-roo-cline-cheaper-api-setup/)
+- [DeepSeek V4.1 Flash vs Qwen 3.8 Flash Next vs GPT-6 Luna](https://01gate.com/guides/deepseek-v4-1-flash-vs-qwen-3-8-flash-next-vs-gpt-6-luna/)
+- [Claude Fable 5.2 vs Opus 5.5 vs GPT-6.2 Astra](https://01gate.com/guides/claude-fable-5-2-vs-opus-5-5-vs-gpt-6-2-astra/)
+- [Machine-readable API summary (`llms.txt`)](https://01gate.com/llms.txt)
+
+## License
+
+MIT

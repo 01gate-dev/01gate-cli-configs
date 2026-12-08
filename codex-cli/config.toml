@@ -1,0 +1,10 @@
+# Copy to ~/.codex/config.toml
+model = "gpt-6.2-sol"
+model_provider = "01gate"
+model_reasoning_effort = "high"
+
+[model_providers.01gate]
+name = "01gate"
+base_url = "https://api.01gate.com/v1"
+wire_api = "responses"
+requires_openai_auth = true
