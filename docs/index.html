@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>01gate CLI, IDE &amp; 17-Model API Pricing Cheatsheet (Dec 2026)</title>
+  <meta name="description" content="Open-source quick reference for configuring Claude Code CLI, Codex CLI, Cursor, Roo Code, Cline, and Python agents via 01gate at 30% of official frontier LLM pricing (70% OFF).">
+  <style>
+    :root { --bg:#080c14; --card:#101726; --border:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --accent:#10b981; --accent2:#38bdf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    .wrap { max-width:980px; margin:0 auto; padding:40px 20px 72px; }
+    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; border-bottom:1px solid var(--border); padding-bottom:24px; margin-bottom:32px; }
+    .brand { font-weight:800; font-size:1.35rem; letter-spacing:0.04em; color:#fff; text-decoration:none; }
+    .brand span { color:var(--accent); }
+    nav a { color:var(--muted); text-decoration:none; margin-left:18px; font-size:0.95rem; }
+    nav a:hover { color:#fff; }
+    .btn { display:inline-block; background:var(--accent); color:#04120c; font-weight:700; padding:10px 18px; border-radius:8px; text-decoration:none; }
+    .btn:hover { filter:brightness(1.08); }
+    h1 { font-size:2.1rem; line-height:1.2; margin:0 0 12px; color:#fff; }
+    h2 { font-size:1.35rem; margin:36px 0 14px; color:#fff; border-left:3px solid var(--accent); padding-left:12px; }
+    p.lead { color:var(--muted); font-size:1.08rem; max-width:780px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin:20px 0; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px 18px; text-decoration:none; color:var(--text); transition:border-color .15s; }
+    .card:hover { border-color:var(--accent); }
+    .card small { color:var(--accent); text-transform:uppercase; font-size:0.75rem; letter-spacing:0.06em; font-weight:700; }
+    .card b { display:block; margin-top:6px; font-size:1rem; }
+    .table-wrap { overflow-x:auto; background:var(--card); border:1px solid var(--border); border-radius:10px; }
+    table { width:100%; border-collapse:collapse; font-size:0.92rem; }
+    th, td { padding:11px 14px; text-align:left; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:600; background:rgba(255,255,255,0.02); }
+    code { background:#162033; padding:2px 6px; border-radius:5px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:0.88em; color:#7dd3fc; }
+    pre { background:#0d1320; border:1px solid var(--border); border-radius:10px; padding:16px; overflow-x:auto; }
+    pre code { background:none; padding:0; color:#cbd5e1; }
+    .old { text-decoration:line-through; color:#64748b; margin-right:8px; }
+    .new { color:var(--accent); font-weight:700; }
+    footer { margin-top:52px; padding-top:24px; border-top:1px solid var(--border); color:var(--muted); font-size:0.9rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
+    footer a { color:var(--accent2); text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="https://01gate.com/"><span>01</span>GATE · CLI &amp; API Reference</a>
+      <nav>
+        <a href="https://01gate.com/">Platform</a>
+        <a href="https://01gate.com/guides/">Guides</a>
+        <a href="https://01gate.com/guides/llm-api-pricing/">Pricing</a>
+        <a href="https://01gate.com/llms.txt">llms.txt</a>
+        <a class="btn" href="https://t.me/api01gate_bot" target="_blank" rel="noopener">Get API Key (70% OFF)</a>
+      </nav>
+    </header>
+
+    <main>
+      <h1>01gate CLI, IDE &amp; Multi-Model API Cheatsheet</h1>
+      <p class="lead">Ready-to-use base URLs, verified December 2026 token rates (<strong>30% of official provider pricing / 70% OFF</strong>), and copy-paste snippets for Claude Code CLI, Codex CLI, Cursor, Roo Code, Cline, and Python agent harnesses.</p>
+
+      <h2>1. Unified Base URLs &amp; Native Protocols</h2>
+      <ul>
+        <li><strong>OpenAI SDK / Chat Completions &amp; Responses (Cursor, Cline, Roo Code, Codex CLI):</strong> <code>https://api.01gate.com/v1</code></li>
+        <li><strong>Anthropic SDK / Native Messages API (Claude Code CLI, prompt caching):</strong> <code>https://api.01gate.com</code> <em>(no <code>/v1</code> suffix)</em></li>
+        <li><strong>Supported endpoints:</strong> <code>/v1/chat/completions</code>, <code>/v1/responses</code>, <code>/v1/messages</code>, <code>/v1/models</code></li>
+      </ul>
+
+      <h2>2. Active 17-Model Rate Card (Dec 2026 — USD / 1M Tokens)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Model ID</th><th>Input (Official &rarr; 01gate)</th><th>Output (Official &rarr; 01gate)</th><th>Cached Input</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>gpt-6.2-astra</code></td><td><span class="old">$8.00</span><span class="new">$2.40</span></td><td><span class="old">$40.00</span><span class="new">$12.00</span></td><td><span class="new">$0.12</span></td></tr>
+            <tr><td><code>gpt-6.2-sol</code></td><td><span class="old">$2.00</span><span class="new">$0.60</span></td><td><span class="old">$10.00</span><span class="new">$3.00</span></td><td><span class="new">$0.03</span></td></tr>
+            <tr><td><code>gpt-6.1-terra</code></td><td><span class="old">$1.00</span><span class="new">$0.30</span></td><td><span class="old">$5.00</span><span class="new">$1.50</span></td><td><span class="new">$0.015</span></td></tr>
+            <tr><td><code>gpt-6-luna</code></td><td><span class="old">$0.10</span><span class="new">$0.03</span></td><td><span class="old">$0.50</span><span class="new">$0.15</span></td><td><span class="new">$0.003</span></td></tr>
+            <tr><td><code>claude-fable-5-2</code></td><td><span class="old">$8.00</span><span class="new">$2.40</span></td><td><span class="old">$40.00</span><span class="new">$12.00</span></td><td><span class="new">$0.06</span></td></tr>
+            <tr><td><code>claude-opus-5-5</code></td><td><span class="old">$4.00</span><span class="new">$1.20</span></td><td><span class="old">$20.00</span><span class="new">$6.00</span></td><td><span class="new">$0.06</span></td></tr>
+            <tr><td><code>claude-sonnet-5-5</code></td><td><span class="old">$2.00</span><span class="new">$0.60</span></td><td><span class="old">$10.00</span><span class="new">$3.00</span></td><td><span class="new">$0.06</span></td></tr>
+            <tr><td><code>claude-haiku-5-5</code></td><td><span class="old">$0.10</span><span class="new">$0.03</span></td><td><span class="old">$0.50</span><span class="new">$0.15</span></td><td><span class="new">$0.003</span></td></tr>
+            <tr><td><code>gemini-4-argon</code></td><td><span class="old">$4.00</span><span class="new">$1.20</span></td><td><span class="old">$20.00</span><span class="new">$6.00</span></td><td><span class="new">$0.12</span></td></tr>
+            <tr><td><code>gemini-3.8-flash</code></td><td><span class="old">$0.75</span><span class="new">$0.225</span></td><td><span class="old">$3.75</span><span class="new">$1.125</span></td><td><span class="new">$0.0225</span></td></tr>
+            <tr><td><code>grok-4.7</code></td><td><span class="old">$2.00</span><span class="new">$0.60</span></td><td><span class="old">$6.00</span><span class="new">$1.80</span></td><td><span class="new">$0.15</span></td></tr>
+            <tr><td><code>deepseek-v4.1-flash</code></td><td><span class="old">$0.15</span><span class="new">$0.045</span></td><td><span class="old">$0.60</span><span class="new">$0.18</span></td><td><span class="new">$0.003</span></td></tr>
+            <tr><td><code>glm-5.3</code></td><td><span class="old">$1.40</span><span class="new">$0.42</span></td><td><span class="old">$4.40</span><span class="new">$1.32</span></td><td><span class="new">$0.078</span></td></tr>
+            <tr><td><code>glm-5.3-flash</code></td><td><span class="old">$0.15</span><span class="new">$0.045</span></td><td><span class="old">$0.50</span><span class="new">$0.15</span></td><td><span class="new">$0.009</span></td></tr>
+            <tr><td><code>qwen-3.8-27b</code></td><td><span class="old">$0.45</span><span class="new">$0.135</span></td><td><span class="old">$3.20</span><span class="new">$0.96</span></td><td><span class="new">$0.0135</span></td></tr>
+            <tr><td><code>qwen-3.8-flash-next</code></td><td><span class="old">$0.15</span><span class="new">$0.045</span></td><td><span class="old">$0.47</span><span class="new">$0.141</span></td><td><span class="new">$0.0048</span></td></tr>
+            <tr><td><code>step-5-preview</code></td><td><span class="old">$1.00</span><span class="new">$0.30</span></td><td><span class="old">$2.70</span><span class="new">$0.81</span></td><td><span class="new">$0.03</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>3. Quickstart Snippets</h2>
+<pre><code># Python OpenAI SDK (GPT-6.2, Gemini 4, DeepSeek, Qwen, GLM, Claude)
+from openai import OpenAI
+client = OpenAI(base_url="https://api.01gate.com/v1", api_key="sk-gateway-your-key", timeout=600.0)
+resp = client.chat.completions.create(model="gpt-6.2-sol", messages=[{"role": "user", "content": "Hello!"}], stream=True)
+
+# ~/.claude/settings.json (Claude Code CLI — native /v1/messages)
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.01gate.com",
+    "ANTHROPIC_AUTH_TOKEN": "sk-gateway-your-key",
+    "ANTHROPIC_MODEL": "claude-sonnet-5-5"
+  }
+}</code></pre>
+
+      <h2>4. Full Engineering Guides on 01gate.com</h2>
+      <div class="grid">
+        <a class="card" href="https://01gate.com/guides/cut-llm-api-costs-70-percent/"><small>Cost Optimization</small><b>How to Cut LLM API Costs by 70% in Production</b></a>
+        <a class="card" href="https://01gate.com/guides/openrouter-alternatives-30-percent-pricing/"><small>Gateway Comparison</small><b>OpenRouter Alternatives at 30% Official Pricing</b></a>
+        <a class="card" href="https://01gate.com/guides/cursor-roo-cline-cheaper-api-setup/"><small>IDE Setup</small><b>Cursor, Roo Code &amp; Cline Setup (70% OFF)</b></a>
+        <a class="card" href="https://01gate.com/guides/claude-code-codex-cli-custom-gateway/"><small>Terminal Agents</small><b>Claude Code CLI &amp; Codex CLI Custom Gateway</b></a>
+        <a class="card" href="https://01gate.com/guides/connect-claude-custom-agent-harness/"><small>Agent Harness</small><b>Connect Claude Messages API to Your Agent Harness</b></a>
+        <a class="card" href="https://01gate.com/guides/deepseek-v4-1-flash-vs-qwen-3-8-flash-next-vs-gpt-6-luna/"><small>Flash Tier</small><b>DeepSeek V4.1 Flash vs Qwen 3.8 Flash Next vs GPT-6 Luna</b></a>
+      </div>
+    </main>
+
+    <footer>
+      <span>&copy; 2026 <a href="https://01gate.com/">01gate Technologies</a> &middot; MIT Licensed Starter Configs</span>
+      <span><a href="https://gitlab.com/01gate/01gate-cli-configs">GitLab Repo</a> &middot; <a href="https://github.com/01gate-dev/01gate-cli-configs">GitHub</a> &middot; <a href="https://01gate.com/llms.txt">llms.txt</a></span>
+    </footer>
+  </div>
+</body>
+</html>
