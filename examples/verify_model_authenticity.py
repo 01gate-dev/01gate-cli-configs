@@ -1,28 +1,36 @@
-"""Verify LLM API model authenticity, token accounting, and non-degradation.
+"""Verify LLM API behavioral compatibility, tokenizer parity, tool calling, and output quality.
 
 Works with ANY OpenAI-compatible or Anthropic-compatible API endpoint (official
-providers, 01gate, OpenRouter, or self-hosted proxies) so you can verify model
-quality directly instead of taking any gateway on faith.
+providers, 01gate, OpenRouter, LiteLLM, or self-hosted proxies).
 
-4-Test Verification Battery:
-  1. Pelican-on-a-Bicycle SVG visual test (saves .svg files to inspect in browser)
-  2. Logic, math, and strict constraint-following traps (catches weak/downgraded models)
-  3. Exact token-usage & streaming TTFT / tokens-per-second telemetry
-  4. Optional side-by-side A/B comparison against a reference official endpoint
+Honest scope note:
+  Behavioral tests cannot cryptographically prove upstream key provenance,
+  but combining tokenizer parity (`prompt_tokens` diff vs. official API),
+  strict tool-calling schemas, multi-step logic/math traps, native prompt-cache
+  telemetry, and a Pelican-on-a-Bicycle SVG check catches most downgraded,
+  mismapped, or broken proxy setups immediately.
+
+5-Part Verification Battery:
+  1. Strict Logic, Math & JSON-Constraint Traps (exact JSON/value assertions)
+  2. Real Function / Tool Calling (`tools=[...]` structured argument check)
+  3. Pelican-on-a-Bicycle SVG visual test (saves .svg files to inspect in browser)
+  4. Streaming TTFT, tokens/sec & 1:1 `prompt_tokens` tokenizer-parity table
+     when `--compare-base-url` is provided
+  5. Optional native Anthropic `/v1/messages` prompt-cache check
 
 Usage:
     pip install openai anthropic
-    export GATEWAY_API_KEY="sk-01gate-your-key"
+    export ZERO1GATE_API_KEY="sk-01gate-your-key"
     python examples/verify_model_authenticity.py --model claude-sonnet-5-5
 
-    # Side-by-side comparison vs official OpenAI endpoint:
+    # Side-by-side 1:1 A/B & tokenizer-parity comparison vs official OpenAI endpoint:
     export REF_API_KEY="sk-official-openai-key"
     python examples/verify_model_authenticity.py \
         --model gpt-6.2-sol \
         --compare-base-url https://api.openai.com/v1 \
         --compare-api-key "$REF_API_KEY"
 
-    # Also test native Anthropic /v1/messages prompt-cache telemetry:
+    # Also verify native Anthropic /v1/messages prompt caching:
     python examples/verify_model_authenticity.py \
         --model claude-sonnet-5-5 \
         --anthropic-cache-test
@@ -35,57 +43,31 @@ import time
 from pathlib import Path
 from openai import OpenAI
 
-LOGIC_TESTS = [
-    {
-        "id": "logic_apples_modulo",
-        "prompt": (
-            "A warehouse has 3 crates labeled ONLY-APPLES, ONLY-ORANGES, and MIXED. "
-            "Every single label is guaranteed to be WRONG. You may draw ONE fruit from ONE crate "
-            "without looking inside. Which crate do you draw from, and if you pull an orange, "
-            "what is inside each of the three labeled crates? Return strict JSON with keys: "
-            "draw_from, ONLY-APPLES, ONLY-ORANGES, MIXED."
-        ),
-        "check": lambda txt: (
-            "mixed" in txt.lower()
-            and '"only-apples"' in txt.lower()
-            and '"only-oranges"' in txt.lower()
-        ),
-    },
-    {
-        "id": "math_modular_trap",
-        "prompt": (
-            "Compute the exact integer value of (17^3 - 13^3) / (17 - 13) + 29 * 31. "
-            "Show your brief steps and end with a single line: FINAL=<integer>"
-        ),
-        # (17^2 + 17*13 + 13^2) + 899 = (289 + 221 + 169) + 899 = 679 + 899 = 1578
-        "check": lambda txt: bool(re.search(r"FINAL\s*=\s*1578\b", txt)),
-    },
-    {
-        "id": "strict_json_constraints",
-        "prompt": (
-            "Return ONLY a raw JSON object (no markdown fences) with exactly 3 keys: "
-            "'primes' (array of the 5 primes strictly between 40 and 60), "
-            "'word_lengths' (object mapping each word in ['pelican', 'bicycle', 'gateway'] to its exact character count), "
-            "'palindrome' (a 7-letter English palindrome in lowercase)."
-        ),
-        "check": lambda txt: _check_strict_json(txt),
-    },
-]
 
-PELICAN_PROMPT = (
-    "Generate a clean, self-contained, detailed SVG illustration (viewBox='0 0 800 500') "
-    "of a pelican riding a bicycle along a coastal boardwalk. Include distinct recognizable "
-    "elements: spoked bicycle wheels, frame, handlebars, pedals, pelican beak with pouch, "
-    "wings gripping handlebars, and feet on pedals. Output ONLY the raw <svg>...</svg> markup."
-)
-
-
-def _check_strict_json(raw: str) -> bool:
+def _strip_fences(raw: str) -> str:
     cleaned = raw.strip()
     if cleaned.startswith("```"):
         cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.S).strip()
+    return cleaned
+
+
+def _check_apples_logic(raw: str) -> bool:
     try:
-        obj = json.loads(cleaned)
+        obj = json.loads(_strip_fences(raw))
+    except Exception:
+        return False
+    norm = {str(k).strip().upper(): str(v).strip().upper() for k, v in obj.items()}
+    return (
+        norm.get("DRAW_FROM") == "MIXED"
+        and "ORANGE" in norm.get("MIXED", "") and "APPLE" not in norm.get("MIXED", "")
+        and "MIXED" in norm.get("ONLY-APPLES", "")
+        and "APPLE" in norm.get("ONLY-ORANGES", "") and "ORANGE" not in norm.get("ONLY-ORANGES", "")
+    )
+
+
+def _check_strict_json(raw: str) -> bool:
+    try:
+        obj = json.loads(_strip_fences(raw))
     except Exception:
         return False
     if set(obj.keys()) != {"primes", "word_lengths", "palindrome"}:
@@ -96,6 +78,67 @@ def _check_strict_json(raw: str) -> bool:
         return False
     pal = str(obj["palindrome"]).strip().lower()
     return len(pal) == 7 and pal.isalpha() and pal == pal[::-1]
+
+
+LOGIC_TESTS = [
+    {
+        "id": "logic_crates_strict_json",
+        "prompt": (
+            "A warehouse has 3 crates labeled ONLY-APPLES, ONLY-ORANGES, and MIXED. "
+            "Every single label is guaranteed to be WRONG. You may draw ONE fruit from ONE crate "
+            "without looking inside. Which crate do you draw from, and if you pull an orange, "
+            "what is inside each of the three labeled crates? Return ONLY raw JSON with exact keys: "
+            "draw_from, ONLY-APPLES, ONLY-ORANGES, MIXED (values must be ONLY-APPLES, ONLY-ORANGES, or MIXED)."
+        ),
+        "check": _check_apples_logic,
+    },
+    {
+        "id": "math_algebra_trap",
+        "prompt": (
+            "Compute the exact integer value of (17^3 - 13^3) / (17 - 13) + 29 * 31. "
+            "Show brief steps and end with a single line: FINAL=<integer>"
+        ),
+        # (17^2 + 17*13 + 13^2) + 899 = 679 + 899 = 1578
+        "check": lambda txt: bool(re.search(r"FINAL\s*=\s*1578\b", txt)),
+    },
+    {
+        "id": "strict_json_constraints",
+        "prompt": (
+            "Return ONLY a raw JSON object (no markdown fences) with exactly 3 keys: "
+            "'primes' (array of the 5 primes strictly between 40 and 60), "
+            "'word_lengths' (object mapping each word in ['pelican', 'bicycle', 'gateway'] to its exact character count), "
+            "'palindrome' (a 7-letter English palindrome in lowercase)."
+        ),
+        "check": _check_strict_json,
+    },
+]
+
+TOOL_SCHEMA = [
+    {
+        "type": "function",
+        "function": {
+            "name": "estimate_token_budget",
+            "description": "Compute a structured monthly API token budget for an engineering team.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "model_id": {"type": "string"},
+                    "monthly_requests": {"type": "integer"},
+                    "cache_hit_ratio": {"type": "number"},
+                },
+                "required": ["model_id", "monthly_requests", "cache_hit_ratio"],
+                "additionalProperties": False,
+            },
+        },
+    }
+]
+
+PELICAN_PROMPT = (
+    "Generate a clean, self-contained, detailed SVG illustration (viewBox='0 0 800 500') "
+    "of a pelican riding a bicycle along a coastal boardwalk. Include distinct recognizable "
+    "elements: spoked bicycle wheels, frame, handlebars, pedals, pelican beak with pouch, "
+    "wings gripping handlebars, and feet on pedals. Output ONLY the raw <svg>...</svg> markup."
+)
 
 
 def stream_completion(client: OpenAI, model: str, prompt: str, temperature: float = 0.0):
@@ -134,6 +177,48 @@ def stream_completion(client: OpenAI, model: str, prompt: str, temperature: floa
     }
 
 
+def run_tool_call_test(client: OpenAI, model: str):
+    t0 = time.perf_counter()
+    resp = client.chat.completions.create(
+        model=model,
+        temperature=0.0,
+        messages=[
+            {
+                "role": "user",
+                "content": (
+                    "Call estimate_token_budget for model_id='claude-sonnet-5-5', "
+                    "monthly_requests=50000, and cache_hit_ratio=0.65."
+                ),
+            }
+        ],
+        tools=TOOL_SCHEMA,
+        tool_choice="auto",
+    )
+    elapsed = round(time.perf_counter() - t0, 2)
+    msg = resp.choices[0].message
+    tool_calls = getattr(msg, "tool_calls", None) or []
+    ok = False
+    parsed_args = None
+    if tool_calls and tool_calls[0].function.name == "estimate_token_budget":
+        try:
+            parsed_args = json.loads(tool_calls[0].function.arguments)
+            ok = (
+                parsed_args.get("model_id") == "claude-sonnet-5-5"
+                and int(parsed_args.get("monthly_requests", -1)) == 50000
+                and abs(float(parsed_args.get("cache_hit_ratio", -1)) - 0.65) < 1e-6
+            )
+        except Exception:
+            ok = False
+    usage = getattr(resp, "usage", None)
+    return {
+        "ok": ok,
+        "total_s": elapsed,
+        "prompt_tokens": getattr(usage, "prompt_tokens", None) if usage else None,
+        "completion_tokens": getattr(usage, "completion_tokens", None) if usage else None,
+        "args": parsed_args,
+    }
+
+
 def extract_svg(text: str) -> str | None:
     m = re.search(r"(<svg[\s\S]*?</svg>)", text, re.I)
     return m.group(1) if m else None
@@ -164,23 +249,33 @@ def run_anthropic_cache_test(base_url: str, api_key: str, model: str):
         )
 
 
-def run_suite(label: str, base_url: str, api_key: str, model: str, out_dir: Path):
+def run_suite(label: str, base_url: str, api_key: str, model: str, out_dir: Path) -> dict:
     client = OpenAI(base_url=base_url, api_key=api_key, timeout=600.0)
     print(f"\n================ {label}: {model} @ {base_url} ================")
+    results = {}
     passed = 0
+
     for test in LOGIC_TESTS:
         res = stream_completion(client, model, test["prompt"], temperature=0.0)
         ok = test["check"](res["text"])
         passed += int(ok)
-        status = "PASS" if ok else "FAIL"
+        results[test["id"]] = {**res, "ok": ok}
         print(
-            f"  [{status}] {test['id']:24s} | TTFT={res['ttft_s']}s | total={res['total_s']}s "
+            f"  [{'PASS' if ok else 'FAIL'}] {test['id']:25s} | TTFT={res['ttft_s']}s | total={res['total_s']}s "
             f"| in={res['prompt_tokens']} out={res['completion_tokens']} ({res['tok_per_sec']} tok/s)"
         )
         if not ok:
             print(f"         Preview: {res['text'][:180]!r}")
 
-    print(f"  Logic & Math Score: {passed}/{len(LOGIC_TESTS)}")
+    # Real Tool-Calling check
+    tc = run_tool_call_test(client, model)
+    passed += int(tc["ok"])
+    results["tool_calling_schema"] = tc
+    print(
+        f"  [{'PASS' if tc['ok'] else 'FAIL'}] {'tool_calling_schema':25s} | total={tc['total_s']}s "
+        f"| in={tc['prompt_tokens']} out={tc['completion_tokens']} | args={tc['args']}"
+    )
+    print(f"  Automated Checks Score: {passed}/{len(LOGIC_TESTS) + 1}")
 
     # Pelican-on-a-Bicycle SVG visual test
     pel = stream_completion(client, model, PELICAN_PROMPT, temperature=0.2)
@@ -192,18 +287,34 @@ def run_suite(label: str, base_url: str, api_key: str, model: str, out_dir: Path
         elem_count = len(re.findall(r"<(?:path|circle|ellipse|rect|line|polygon|polyline)\b", svg, re.I))
         print(
             f"  [SVG ] Pelican saved -> {svg_path} ({len(svg)} chars, {elem_count} vector primitives) "
-            f"| TTFT={pel['ttft_s']}s | total={pel['total_s']}s | out={pel['completion_tokens']} tok"
+            f"| TTFT={pel['ttft_s']}s | total={pel['total_s']}s | in={pel['prompt_tokens']} out={pel['completion_tokens']}"
         )
     else:
         print(f"  [FAIL] Pelican test did not return valid <svg> markup. Preview: {pel['text'][:160]!r}")
+    results["pelican_svg"] = {**pel, "svg_saved": bool(svg)}
+    return results
+
+
+def print_ab_diff(gw: dict, ref: dict):
+    print("\n================ Side-by-Side Tokenizer & Latency Parity (Gateway vs Reference) ================")
+    print(f"{'Test ID':26s} | {'GW in_tok':>9s} | {'REF in_tok':>10s} | {'Delta':>6s} | {'GW/REF Pass':>11s}")
+    print("-" * 76)
+    for k in gw:
+        g, r = gw[k], ref.get(k, {})
+        gi, ri = g.get("prompt_tokens"), r.get("prompt_tokens")
+        delta = (gi - ri) if (isinstance(gi, int) and isinstance(ri, int)) else "n/a"
+        gp = "OK" if g.get("ok", g.get("svg_saved")) else "FAIL"
+        rp = "OK" if r.get("ok", r.get("svg_saved")) else "FAIL"
+        print(f"{k:26s} | {str(gi):>9s} | {str(ri):>10s} | {str(delta):>6s} | {f'{gp}/{rp}':>11s}")
+    print("Note: Non-zero prompt_tokens delta on identical prompts is a strong signal of a different tokenizer/model.")
 
 
 def main():
-    p = argparse.ArgumentParser(description="Verify LLM API model authenticity (Pelican SVG + Logic/Math + Cache)")
+    p = argparse.ArgumentParser(description="Verify LLM API compatibility (Pelican SVG + Logic/Math + Tools + Tokenizer Parity)")
     p.add_argument("--base-url", default="https://api.01gate.com/v1")
     p.add_argument("--api-key", default=os.environ.get("ZERO1GATE_API_KEY") or os.environ.get("GATEWAY_API_KEY"))
     p.add_argument("--model", default="gpt-6.2-sol")
-    p.add_argument("--compare-base-url", default=None, help="Optional official reference base URL for side-by-side A/B")
+    p.add_argument("--compare-base-url", default=None, help="Optional official reference base URL for 1:1 A/B + tokenizer diff")
     p.add_argument("--compare-api-key", default=os.environ.get("REF_API_KEY"))
     p.add_argument("--anthropic-cache-test", action="store_true", help="Run native Anthropic /v1/messages cache test")
     p.add_argument("--anthropic-base-url", default="https://api.01gate.com")
@@ -216,9 +327,10 @@ def main():
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    run_suite("gateway", args.base_url, args.api_key, args.model, out_dir)
+    gw_res = run_suite("gateway", args.base_url, args.api_key, args.model, out_dir)
     if args.compare_base_url and args.compare_api_key:
-        run_suite("reference", args.compare_base_url, args.compare_api_key, args.model, out_dir)
+        ref_res = run_suite("reference", args.compare_base_url, args.compare_api_key, args.model, out_dir)
+        print_ab_diff(gw_res, ref_res)
     if args.anthropic_cache_test:
         run_anthropic_cache_test(args.anthropic_base_url, args.api_key, args.model)
 
