@@ -49,6 +49,7 @@ Full pricing details & long-context rules: [LLM API Pricing Guide (Dec 2026)](ht
 | `opencode/` | OpenCode / Continue.dev (`opencode.json`) | [Cursor, Roo Code & Cline Setup](https://01gate.com/guides/cursor-roo-cline-cheaper-api-setup/) |
 | `examples/claude_agent_harness.py` | Minimal Anthropic Messages API tool-calling loop with prompt caching | [Connect Claude to Your Agent Harness](https://01gate.com/guides/connect-claude-custom-agent-harness/) |
 | `examples/openai_streaming_fallback.py` | OpenAI SDK streaming + tiered Flash/Flagship fallback router | [Cut LLM API Costs by 70%](https://01gate.com/guides/cut-llm-api-costs-70-percent/) |
+| `examples/langchain_fallback_router.py` | LangChain / LangGraph streaming client with automatic official-key fallback | [n8n, Dify & LangChain Setup Guide](https://01gate.com/guides/n8n-dify-langchain-cheaper-llm-gateway/) |
 
 ## Quick Verification
 
@@ -59,11 +60,15 @@ python examples/openai_streaming_fallback.py
 
 ## Documentation & Engineering Playbooks
 
+- [Connect n8n, Dify & LangChain to a Unified LLM Gateway at 30% Pricing](https://01gate.com/guides/n8n-dify-langchain-cheaper-llm-gateway/)
 - [How to Cut LLM API Costs by 70% in Production](https://01gate.com/guides/cut-llm-api-costs-70-percent/)
 - [OpenRouter Alternatives at 30% Official Pricing](https://01gate.com/guides/openrouter-alternatives-30-percent-pricing/)
 - [Cursor, Roo Code & Cline Setup Guide](https://01gate.com/guides/cursor-roo-cline-cheaper-api-setup/)
 - [DeepSeek V4.1 Flash vs Qwen 3.8 Flash Next vs GPT-6 Luna](https://01gate.com/guides/deepseek-v4-1-flash-vs-qwen-3-8-flash-next-vs-gpt-6-luna/)
 - [Claude Fable 5.2 vs Opus 5.5 vs GPT-6.2 Astra](https://01gate.com/guides/claude-fable-5-2-vs-opus-5-5-vs-gpt-6-2-astra/)
+- [Interactive 17-Model Cost Calculator](https://01gate.com/guides/calculator/)
+- [Why 30% Launch Pricing Works & How to Verify Model Authenticity](https://01gate.com/guides/trust-and-model-verification/)
+- [Privacy Policy & Zero-Data-Retention (ZDR)](https://01gate.com/guides/privacy/) · [Terms of Service](https://01gate.com/guides/terms/)
 - [Machine-readable API summary (`llms.txt`)](https://01gate.com/llms.txt)
 
 ## License
