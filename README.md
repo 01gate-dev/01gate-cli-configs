@@ -50,12 +50,23 @@ Full pricing details & long-context rules: [LLM API Pricing Guide (Dec 2026)](ht
 | `examples/claude_agent_harness.py` | Minimal Anthropic Messages API tool-calling loop with prompt caching | [Connect Claude to Your Agent Harness](https://01gate.com/guides/connect-claude-custom-agent-harness/) |
 | `examples/openai_streaming_fallback.py` | OpenAI SDK streaming + tiered Flash/Flagship fallback router | [Cut LLM API Costs by 70%](https://01gate.com/guides/cut-llm-api-costs-70-percent/) |
 | `examples/langchain_fallback_router.py` | LangChain / LangGraph streaming client with automatic official-key fallback | [n8n, Dify & LangChain Setup Guide](https://01gate.com/guides/n8n-dify-langchain-cheaper-llm-gateway/) |
+| `examples/verify_model_authenticity.py` | **Open-source verification suite**: Pelican-on-a-Bicycle SVG test, logic/math traps, TTFT/tok-s telemetry, native Anthropic cache check & A/B diff vs official APIs | [Launch Pricing & Model Verification](https://01gate.com/guides/trust-and-model-verification/) |
 
-## Quick Verification
+## Quick Verification (Don't Trust — Verify!)
+
+Verify that any OpenAI- or Anthropic-compatible gateway returns authentic frontier responses (Pelican SVG visual test + logic/math traps + token parity + optional A/B comparison against an official key):
 
 ```bash
-export ZERO1GATE_API_KEY="sk-gateway-your-key"
-python examples/openai_streaming_fallback.py
+export ZERO1GATE_API_KEY="sk-01gate-your-key"
+
+# 1. Run Pelican-on-a-Bicycle SVG + Logic/Math + TTFT benchmark
+python examples/verify_model_authenticity.py --model claude-sonnet-5-5 --anthropic-cache-test
+
+# 2. Optional: side-by-side A/B comparison against an official API endpoint
+python examples/verify_model_authenticity.py \
+  --model gpt-6.2-sol \
+  --compare-base-url https://api.openai.com/v1 \
+  --compare-api-key "$OPENAI_API_KEY"
 ```
 
 ## Documentation & Engineering Playbooks
