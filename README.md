@@ -71,6 +71,7 @@ python examples/verify_model_authenticity.py \
 
 ## Documentation & Engineering Playbooks
 
+- [How to Detect Fake or Quantized LLM APIs: Pelican SVG, Logic Traps & Token-Parity Benchmark](https://01gate.com/guides/how-to-verify-llm-api-model-authenticity-pelican-svg-logic-tests/)
 - [Connect n8n, Dify & LangChain to a Unified LLM Gateway at 30% Pricing](https://01gate.com/guides/n8n-dify-langchain-cheaper-llm-gateway/)
 - [How to Cut LLM API Costs by 70% in Production](https://01gate.com/guides/cut-llm-api-costs-70-percent/)
 - [OpenRouter Alternatives at 30% Official Pricing](https://01gate.com/guides/openrouter-alternatives-30-percent-pricing/)
