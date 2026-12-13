@@ -7,16 +7,16 @@ Honest scope note:
   Behavioral tests cannot cryptographically prove upstream key provenance,
   but combining tokenizer parity (`prompt_tokens` diff vs. official API),
   strict tool-calling schemas, multi-step logic/math traps, native prompt-cache
-  telemetry, and a Pelican-on-a-Bicycle SVG check catches most downgraded,
-  mismapped, or broken proxy setups immediately.
+  telemetry, and a sanitized Pelican-on-a-Bicycle SVG check catches most
+  downgraded, mismapped, or broken proxy setups immediately.
 
 5-Part Verification Battery:
   1. Strict Logic, Math & JSON-Constraint Traps (exact JSON/value assertions)
   2. Real Function / Tool Calling (`tools=[...]` structured argument check)
-  3. Pelican-on-a-Bicycle SVG visual test (saves .svg files to inspect in browser)
+  3. Pelican-on-a-Bicycle SVG visual test (sanitized before saving to disk)
   4. Streaming TTFT, tokens/sec & 1:1 `prompt_tokens` tokenizer-parity table
      when `--compare-base-url` is provided
-  5. Optional native Anthropic `/v1/messages` prompt-cache check
+  5. Optional native Anthropic `/v1/messages` prompt-cache test with PASS/FAIL
 
 Usage:
     pip install openai anthropic
@@ -40,6 +40,7 @@ import json
 import os
 import re
 import time
+import urllib.parse
 from pathlib import Path
 from openai import OpenAI
 
@@ -56,6 +57,8 @@ def _check_apples_logic(raw: str) -> bool:
         obj = json.loads(_strip_fences(raw))
     except Exception:
         return False
+    if not isinstance(obj, dict):
+        return False
     norm = {str(k).strip().upper(): str(v).strip().upper() for k, v in obj.items()}
     return (
         norm.get("DRAW_FROM") == "MIXED"
@@ -70,6 +73,8 @@ def _check_strict_json(raw: str) -> bool:
         obj = json.loads(_strip_fences(raw))
     except Exception:
         return False
+    if not isinstance(obj, dict):
+        return False
     if set(obj.keys()) != {"primes", "word_lengths", "palindrome"}:
         return False
     if obj["primes"] != [41, 43, 47, 53, 59]:
@@ -78,6 +83,15 @@ def _check_strict_json(raw: str) -> bool:
         return False
     pal = str(obj["palindrome"]).strip().lower()
     return len(pal) == 7 and pal.isalpha() and pal == pal[::-1]
+
+
+def sanitize_svg(svg: str) -> str:
+    """Strip executable script tags, inline event handlers, and javascript: URIs."""
+    cleaned = re.sub(r"<script\b[^>]*>[\s\S]*?</script>", "", svg, flags=re.I)
+    cleaned = re.sub(r"<foreignObject\b[^>]*>[\s\S]*?</foreignObject>", "", cleaned, flags=re.I)
+    cleaned = re.sub(r"\s+on[a-z]+\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>]+)", "", cleaned, flags=re.I)
+    cleaned = re.sub(r"javascript\s*:", "blocked:", cleaned, flags=re.I)
+    return cleaned
 
 
 LOGIC_TESTS = [
@@ -141,7 +155,13 @@ PELICAN_PROMPT = (
 )
 
 
-def stream_completion(client: OpenAI, model: str, prompt: str, temperature: float = 0.0):
+def stream_completion(
+    client: OpenAI,
+    model: str,
+    prompt: str,
+    temperature: float = 0.0,
+    max_tokens: int = 1024,
+):
     t0 = time.perf_counter()
     ttft = None
     chunks = []
@@ -150,6 +170,7 @@ def stream_completion(client: OpenAI, model: str, prompt: str, temperature: floa
     stream = client.chat.completions.create(
         model=model,
         temperature=temperature,
+        max_tokens=max_tokens,
         messages=[{"role": "user", "content": prompt}],
         stream=True,
         stream_options={"include_usage": True},
@@ -177,11 +198,12 @@ def stream_completion(client: OpenAI, model: str, prompt: str, temperature: floa
     }
 
 
-def run_tool_call_test(client: OpenAI, model: str):
+def run_tool_call_test(client: OpenAI, model: str, max_tokens: int = 256):
     t0 = time.perf_counter()
     resp = client.chat.completions.create(
         model=model,
         temperature=0.0,
+        max_tokens=max_tokens,
         messages=[
             {
                 "role": "user",
@@ -202,11 +224,12 @@ def run_tool_call_test(client: OpenAI, model: str):
     if tool_calls and tool_calls[0].function.name == "estimate_token_budget":
         try:
             parsed_args = json.loads(tool_calls[0].function.arguments)
-            ok = (
-                parsed_args.get("model_id") == "claude-sonnet-5-5"
-                and int(parsed_args.get("monthly_requests", -1)) == 50000
-                and abs(float(parsed_args.get("cache_hit_ratio", -1)) - 0.65) < 1e-6
-            )
+            if isinstance(parsed_args, dict):
+                ok = (
+                    parsed_args.get("model_id") == "claude-sonnet-5-5"
+                    and int(parsed_args.get("monthly_requests", -1)) == 50000
+                    and abs(float(parsed_args.get("cache_hit_ratio", -1)) - 0.65) < 1e-6
+                )
         except Exception:
             ok = False
     usage = getattr(resp, "usage", None)
@@ -221,7 +244,7 @@ def run_tool_call_test(client: OpenAI, model: str):
 
 def extract_svg(text: str) -> str | None:
     m = re.search(r"(<svg[\s\S]*?</svg>)", text, re.I)
-    return m.group(1) if m else None
+    return sanitize_svg(m.group(1)) if m else None
 
 
 def run_anthropic_cache_test(base_url: str, api_key: str, model: str):
@@ -231,9 +254,11 @@ def run_anthropic_cache_test(base_url: str, api_key: str, model: str):
         print("\n[SKIP] Install `anthropic` (`pip install anthropic`) to run native /v1/messages cache test.")
         return
 
-    print(f"\n=== Native Anthropic /v1/messages Prompt-Cache Test ({model}) ===")
+    print(f"\n=== Native Anthropic /v1/messages Prompt-Cache Test ({model} @ {base_url}) ===")
     client = anthropic.Anthropic(base_url=base_url.rstrip("/"), api_key=api_key, timeout=300.0)
-    prefix = "You are a strict compiler verifier. " + ("Check invariants carefully. " * 420)
+    # ~2,500+ tokens prefix so cache thresholds trigger reliably across Claude tiers
+    prefix = "You are a strict compiler verifier. " + ("Check invariants and edge cases carefully. " * 460)
+    run2_cache_read = 0
     for run in (1, 2):
         msg = client.messages.create(
             model=model,
@@ -242,21 +267,26 @@ def run_anthropic_cache_test(base_url: str, api_key: str, model: str):
             messages=[{"role": "user", "content": 'Return strictly {"status":"ok"}'}],
         )
         u = msg.usage
+        cache_create = getattr(u, "cache_creation_input_tokens", 0) or 0
+        cache_read = getattr(u, "cache_read_input_tokens", 0) or 0
+        if run == 2:
+            run2_cache_read = cache_read
         print(
             f"  Run {run}: model={msg.model} | input={u.input_tokens} "
-            f"| cache_create={getattr(u, 'cache_creation_input_tokens', 0)} "
-            f"| cache_read={getattr(u, 'cache_read_input_tokens', 0)} | output={u.output_tokens}"
+            f"| cache_create={cache_create} | cache_read={cache_read} | output={u.output_tokens}"
         )
+    status = "PASS" if run2_cache_read > 0 else "FAIL"
+    print(f"  [{status}] Prompt-cache hit verification (Run 2 cache_read_input_tokens={run2_cache_read})")
 
 
-def run_suite(label: str, base_url: str, api_key: str, model: str, out_dir: Path) -> dict:
+def run_suite(label: str, base_url: str, api_key: str, model: str, out_dir: Path, max_tokens: int) -> dict:
     client = OpenAI(base_url=base_url, api_key=api_key, timeout=600.0)
     print(f"\n================ {label}: {model} @ {base_url} ================")
     results = {}
     passed = 0
 
     for test in LOGIC_TESTS:
-        res = stream_completion(client, model, test["prompt"], temperature=0.0)
+        res = stream_completion(client, model, test["prompt"], temperature=0.0, max_tokens=min(max_tokens, 1024))
         ok = test["check"](res["text"])
         passed += int(ok)
         results[test["id"]] = {**res, "ok": ok}
@@ -268,7 +298,7 @@ def run_suite(label: str, base_url: str, api_key: str, model: str, out_dir: Path
             print(f"         Preview: {res['text'][:180]!r}")
 
     # Real Tool-Calling check
-    tc = run_tool_call_test(client, model)
+    tc = run_tool_call_test(client, model, max_tokens=min(max_tokens, 256))
     passed += int(tc["ok"])
     results["tool_calling_schema"] = tc
     print(
@@ -277,8 +307,8 @@ def run_suite(label: str, base_url: str, api_key: str, model: str, out_dir: Path
     )
     print(f"  Automated Checks Score: {passed}/{len(LOGIC_TESTS) + 1}")
 
-    # Pelican-on-a-Bicycle SVG visual test
-    pel = stream_completion(client, model, PELICAN_PROMPT, temperature=0.2)
+    # Pelican-on-a-Bicycle SVG visual test (sanitized)
+    pel = stream_completion(client, model, PELICAN_PROMPT, temperature=0.2, max_tokens=max_tokens)
     svg = extract_svg(pel["text"])
     safe_label = re.sub(r"[^a-zA-Z0-9_-]+", "_", f"{label}_{model}").strip("_")
     svg_path = out_dir / f"pelican_{safe_label}.svg"
@@ -286,7 +316,7 @@ def run_suite(label: str, base_url: str, api_key: str, model: str, out_dir: Path
         svg_path.write_text(svg, encoding="utf-8")
         elem_count = len(re.findall(r"<(?:path|circle|ellipse|rect|line|polygon|polyline)\b", svg, re.I))
         print(
-            f"  [SVG ] Pelican saved -> {svg_path} ({len(svg)} chars, {elem_count} vector primitives) "
+            f"  [SVG ] Sanitized Pelican saved -> {svg_path} ({len(svg)} chars, {elem_count} vector primitives) "
             f"| TTFT={pel['ttft_s']}s | total={pel['total_s']}s | in={pel['prompt_tokens']} out={pel['completion_tokens']}"
         )
     else:
@@ -309,32 +339,53 @@ def print_ab_diff(gw: dict, ref: dict):
     print("Note: Non-zero prompt_tokens delta on identical prompts is a strong signal of a different tokenizer/model.")
 
 
+def _same_host(url_a: str, url_b: str) -> bool:
+    return urllib.parse.urlparse(url_a).netloc.lower() == urllib.parse.urlparse(url_b).netloc.lower()
+
+
 def main():
     p = argparse.ArgumentParser(description="Verify LLM API compatibility (Pelican SVG + Logic/Math + Tools + Tokenizer Parity)")
     p.add_argument("--base-url", default="https://api.01gate.com/v1")
-    p.add_argument("--api-key", default=os.environ.get("ZERO1GATE_API_KEY") or os.environ.get("GATEWAY_API_KEY"))
+    p.add_argument("--api-key", default=os.environ.get("ZERO1GATE_API_KEY"))
     p.add_argument("--model", default="gpt-6.2-sol")
+    p.add_argument("--max-tokens", type=int, default=2048, help="Max output tokens cap (default 2048 to control test spend)")
     p.add_argument("--compare-base-url", default=None, help="Optional official reference base URL for 1:1 A/B + tokenizer diff")
     p.add_argument("--compare-api-key", default=os.environ.get("REF_API_KEY"))
     p.add_argument("--anthropic-cache-test", action="store_true", help="Run native Anthropic /v1/messages cache test")
-    p.add_argument("--anthropic-base-url", default="https://api.01gate.com")
+    p.add_argument("--anthropic-base-url", default=None, help="Base URL for Anthropic cache test (defaults to --base-url host)")
+    p.add_argument("--anthropic-api-key", default=None, help="Dedicated API key for Anthropic cache test (defaults to --api-key only if same host)")
     p.add_argument("--out-dir", default="verification_artifacts")
     args = p.parse_args()
 
     if not args.api_key:
-        raise SystemExit("Set ZERO1GATE_API_KEY (or pass --api-key) before running.")
+        raise SystemExit("Set ZERO1GATE_API_KEY in env (recommended) or pass --api-key before running.")
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    gw_res = run_suite("gateway", args.base_url, args.api_key, args.model, out_dir)
+    gw_res = run_suite("gateway", args.base_url, args.api_key, args.model, out_dir, args.max_tokens)
     if args.compare_base_url and args.compare_api_key:
-        ref_res = run_suite("reference", args.compare_base_url, args.compare_api_key, args.model, out_dir)
+        ref_res = run_suite("reference", args.compare_base_url, args.compare_api_key, args.model, out_dir, args.max_tokens)
         print_ab_diff(gw_res, ref_res)
-    if args.anthropic_cache_test:
-        run_anthropic_cache_test(args.anthropic_base_url, args.api_key, args.model)
 
-    print(f"\nDone. Open the generated SVG file(s) in {out_dir.resolve()} in any browser to visually inspect model quality.")
+    if args.anthropic_cache_test:
+        parsed = urllib.parse.urlparse(args.base_url)
+        anth_base = args.anthropic_base_url or f"{parsed.scheme}://{parsed.netloc}"
+        if args.anthropic_api_key:
+            anth_key = args.anthropic_api_key
+        elif _same_host(args.base_url, anth_base):
+            anth_key = args.api_key
+        else:
+            raise SystemExit(
+                f"Refusing to send --api-key to a different host ({anth_base}). "
+                "Pass --anthropic-api-key explicitly when testing a separate Anthropic host."
+            )
+        run_anthropic_cache_test(anth_base, anth_key, args.model)
+
+    print(
+        f"\nDone. Sanitized SVG file(s) saved in {out_dir.resolve()}. "
+        "Tip: view generated SVGs via an <img> wrapper or code editor rather than executing untrusted markup."
+    )
 
 
 if __name__ == "__main__":
