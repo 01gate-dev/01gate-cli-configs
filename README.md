@@ -4,7 +4,7 @@ Ready-to-use configuration templates and minimal Python harnesses for routing **
 
 ## Why Use a Unified Multi-Model Gateway?
 
-- **One API key & balance** across 17 active frontier models (OpenAI GPT-6.2, Anthropic Claude 5.5 & Fable 5.2, Google Gemini 4 Argon, xAI Grok 4.7, DeepSeek V4.1 Flash, GLM-5.3, Qwen 3.8, Step-5).
+- **One API key & balance** across **20 active frontier models** (OpenAI GPT-6.3 Astra & GPT-6.2, Anthropic Claude 5.5 & Fable 5.2, Google Gemini 4 Argon / Neon / Hydrogen, xAI Grok 4.7, DeepSeek V4.1 Flash, GLM-5.3, Qwen 3.8, Step-5).
 - **Native protocol support**:
   - OpenAI Chat Completions & Responses: `https://api.01gate.com/v1`
   - Anthropic Messages API (with prompt caching): `https://api.01gate.com`
@@ -18,6 +18,7 @@ Get your API key in 10 seconds via Telegram: [@api01gate_bot](https://t.me/api01
 
 | Model ID | Official (In / Out / Cache) | 01gate 30% (In / Out / Cache) |
 | --- | --- | --- |
+| `gpt-6.3-astra` *(NEW)* | $8.00 / $40.00 / $0.40 | **$2.40 / $12.00 / $0.12** |
 | `gpt-6.2-astra` | $8.00 / $40.00 / $0.40 | **$2.40 / $12.00 / $0.12** |
 | `gpt-6.2-sol` | $2.00 / $10.00 / $0.10 | **$0.60 / $3.00 / $0.03** |
 | `gpt-6.1-terra` | $1.00 / $5.00 / $0.05 | **$0.30 / $1.50 / $0.015** |
@@ -27,6 +28,8 @@ Get your API key in 10 seconds via Telegram: [@api01gate_bot](https://t.me/api01
 | `claude-sonnet-5-5` | $2.00 / $10.00 / $0.20 | **$0.60 / $3.00 / $0.06** |
 | `claude-haiku-5-5` | $0.10 / $0.50 / $0.01 | **$0.03 / $0.15 / $0.003** |
 | `gemini-4-argon` | $4.00 / $20.00 / $0.40 | **$1.20 / $6.00 / $0.12** |
+| `gemini-4-neon` *(NEW)* | $3.00 / $15.00 / $0.15 | **$0.90 / $4.50 / $0.045** |
+| `gemini-4-hydrogen` *(NEW)* | $1.50 / $7.50 / $0.075 | **$0.45 / $2.25 / $0.0225** |
 | `gemini-3.8-flash` | $0.75 / $3.75 / $0.075 | **$0.225 / $1.125 / $0.0225** |
 | `grok-4.7` | $2.00 / $6.00 / $0.50 | **$0.60 / $1.80 / $0.15** |
 | `deepseek-v4.1-flash` | $0.15 / $0.60 / $0.01 | **$0.045 / $0.18 / $0.003** |
@@ -71,6 +74,7 @@ python examples/verify_model_authenticity.py \
 
 ## Documentation & Engineering Playbooks
 
+- [GPT-6.3 Astra, Gemini 4 Neon & Gemini 4 Hydrogen API at 30% Pricing (Dec 2026)](https://01gate.com/guides/gpt-6-3-astra-gemini-4-neon-hydrogen-api-guide/)
 - [How to Detect Fake or Quantized LLM APIs: Pelican SVG, Logic Traps & Token-Parity Benchmark](https://01gate.com/guides/how-to-verify-llm-api-model-authenticity-pelican-svg-logic-tests/)
 - [Connect n8n, Dify & LangChain to a Unified LLM Gateway at 30% Pricing](https://01gate.com/guides/n8n-dify-langchain-cheaper-llm-gateway/)
 - [How to Cut LLM API Costs by 70% in Production](https://01gate.com/guides/cut-llm-api-costs-70-percent/)
