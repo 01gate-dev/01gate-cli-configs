@@ -75,6 +75,7 @@ python examples/verify_model_authenticity.py \
 ## Documentation & Engineering Playbooks
 
 - [GPT-6.3 Astra, Gemini 4 Neon & Gemini 4 Hydrogen API at 30% Pricing (Dec 2026)](https://01gate.com/guides/gpt-6-3-astra-gemini-4-neon-hydrogen-api-guide/)
+- [How to Call Gemini 4 Argon, Neon, Hydrogen & 3.8 Flash via the OpenAI SDK](https://01gate.com/guides/gemini-4-argon-3-8-flash-openai-sdk/)
 - [Pay for OpenAI, Claude & Gemini API With Crypto (USDT, TON, BTC)](https://01gate.com/guides/pay-openai-claude-gemini-api-with-crypto/)
 - [How to Detect Fake or Quantized LLM APIs: Pelican SVG, Logic Traps & Token-Parity Benchmark](https://01gate.com/guides/how-to-verify-llm-api-model-authenticity-pelican-svg-logic-tests/)
 - [Connect n8n, Dify & LangChain to a Unified LLM Gateway at 30% Pricing](https://01gate.com/guides/n8n-dify-langchain-cheaper-llm-gateway/)
