@@ -74,6 +74,7 @@ python examples/verify_model_authenticity.py \
 
 ## Documentation & Engineering Playbooks
 
+- [DeepSeek-V4.1-Flash (1214 Update) API: Flat $0.045/$0.18 Pricing 24/7](https://01gate.com/guides/deepseek-v4-1-flash-1214-update-no-peak-pricing/)
 - [GPT-6.3 Astra, Gemini 4 Neon & Gemini 4 Hydrogen API at 30% Pricing (Dec 2026)](https://01gate.com/guides/gpt-6-3-astra-gemini-4-neon-hydrogen-api-guide/)
 - [How to Call Gemini 4 Argon, Neon, Hydrogen & 3.8 Flash via the OpenAI SDK](https://01gate.com/guides/gemini-4-argon-3-8-flash-openai-sdk/)
 - [Pay for OpenAI, Claude & Gemini API With Crypto (USDT, TON, BTC)](https://01gate.com/guides/pay-openai-claude-gemini-api-with-crypto/)
