@@ -85,10 +85,14 @@ python examples/verify_model_authenticity.py \
 - [Cursor, Roo Code & Cline Setup Guide](https://01gate.com/guides/cursor-roo-cline-cheaper-api-setup/)
 - [DeepSeek V4.1 Flash vs Qwen 3.8 Flash Next vs GPT-6 Luna](https://01gate.com/guides/deepseek-v4-1-flash-vs-qwen-3-8-flash-next-vs-gpt-6-luna/)
 - [Claude Fable 5.2 vs Opus 5.5 vs GPT-6.2 Astra](https://01gate.com/guides/claude-fable-5-2-vs-opus-5-5-vs-gpt-6-2-astra/)
-- [Interactive 17-Model Cost Calculator](https://01gate.com/guides/calculator/)
+- [Interactive 20-Model Cost Calculator](https://01gate.com/guides/calculator/)
 - [Why 30% Launch Pricing Works & How to Verify Model Authenticity](https://01gate.com/guides/trust-and-model-verification/)
 - [Privacy Policy & Zero-Data-Retention (ZDR)](https://01gate.com/guides/privacy/) · [Terms of Service](https://01gate.com/guides/terms/)
 - [Machine-readable API summary (`llms.txt`)](https://01gate.com/llms.txt)
+
+## Open-Source Desktop Software by 01gate
+
+- **[01GATE Player v1.01](https://github.com/01gate-dev/01gate-player)** ([Download & Overview](https://01gate.com/guides/soft/01gate-player/)) — Lightweight, ad-free **Liquid Glass** audio & video player for Windows, macOS & Linux built in a single readable Python/PyQt6 file (Auto-Mini PiP on `Alt+Tab`, hold-to-2× speed, 34 themes, ~55–90 MB RAM idle, GNU GPL v3.0).
 
 ## License
 
