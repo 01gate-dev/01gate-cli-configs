@@ -74,6 +74,8 @@ python examples/verify_model_authenticity.py \
 
 ## Documentation & Engineering Playbooks
 
+- [DeepSeek V4.1 Flash vs Claude Sonnet 5.5: Cost per Task & Cascade Router](https://01gate.com/guides/deepseek-v4-1-flash-vs-claude-sonnet-5-5-cost-per-task/)
+- [What Does $1 Buy in Dec 2026? Tokens per Dollar Across 20 LLMs](https://01gate.com/guides/what-does-1-dollar-buy-tokens-per-dollar-20-llms-dec-2026/)
 - [Gemini Helium (Dec 18, 2026): Benchmarks vs Hydrogen, Pricing & What Changed](https://01gate.com/guides/gemini-helium-vs-hydrogen-benchmarks-pricing/)
 - [Gemini 4 Family Explained: Carbon vs Argon vs Neon vs Hydrogen vs Helium](https://01gate.com/guides/gemini-4-family-carbon-argon-neon-hydrogen-helium-which-to-pick/)
 - [DeepSeek-V4.1-Flash (1214 Update) API: Flat $0.045/$0.18 Pricing 24/7](https://01gate.com/guides/deepseek-v4-1-flash-1214-update-no-peak-pricing/)
