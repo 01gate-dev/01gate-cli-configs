@@ -74,6 +74,7 @@ python examples/verify_model_authenticity.py \
 
 ## Documentation & Engineering Playbooks
 
+- [Configure LiteLLM Proxy With a 30%-Rate Upstream Gateway](https://01gate.com/guides/litellm-proxy-custom-upstream-70-percent-off/)
 - [DeepSeek V4.1 Flash vs Claude Sonnet 5.5: Cost per Task & Cascade Router](https://01gate.com/guides/deepseek-v4-1-flash-vs-claude-sonnet-5-5-cost-per-task/)
 - [What Does $1 Buy in Dec 2026? Tokens per Dollar Across 20 LLMs](https://01gate.com/guides/what-does-1-dollar-buy-tokens-per-dollar-20-llms-dec-2026/)
 - [Gemini Helium (Dec 18, 2026): Benchmarks vs Hydrogen, Pricing & What Changed](https://01gate.com/guides/gemini-helium-vs-hydrogen-benchmarks-pricing/)
