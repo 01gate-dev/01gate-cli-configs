@@ -74,6 +74,8 @@ python examples/verify_model_authenticity.py \
 
 ## Documentation & Engineering Playbooks
 
+- [KV Prompt Caching in Production Agents: Cut Input Token Bills by 90%](https://01gate.com/guides/ai-agent-prompt-caching-architecture-guide/)
+- [Migrating From Chat Completions to the OpenAI Responses API (/v1/responses)](https://01gate.com/guides/openai-responses-api-migration-guide-gpt-6/)
 - [Grok 4.7 vs GLM-5.3 vs Step-5 Preview: Underrated Production LLMs at 70% OFF](https://01gate.com/guides/grok-4-7-vs-glm-5-3-vs-step-5-preview-api-guide/)
 - [Configure LiteLLM Proxy With a 30%-Rate Upstream Gateway](https://01gate.com/guides/litellm-proxy-custom-upstream-70-percent-off/)
 - [DeepSeek V4.1 Flash vs Claude Sonnet 5.5: Cost per Task & Cascade Router](https://01gate.com/guides/deepseek-v4-1-flash-vs-claude-sonnet-5-5-cost-per-task/)
