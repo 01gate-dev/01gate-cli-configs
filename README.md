@@ -74,6 +74,7 @@ python examples/verify_model_authenticity.py \
 
 ## Documentation & Engineering Playbooks
 
+- [OpenRouter Feels Expensive, Ollama Feels Slow? Hybrid Setup at 70% OFF](https://01gate.com/guides/openrouter-expensive-ollama-slow-unified-llm-gateway/)
 - [Claude Opus 5.6 vs Sonnet 5.6: What Changed vs 5.5 (70% OFF)](https://01gate.com/guides/claude-opus-5-6-vs-sonnet-5-6-pricing-benchmarks/)
 - [Claude 3D Builds & Opus 5.6: STL, 3MF & STEP Workflow](https://01gate.com/guides/claude-3d-builds-opus-5-6-stl-cad-workflow/)
 - [KV Prompt Caching in Production Agents: Cut Input Token Bills by 90%](https://01gate.com/guides/ai-agent-prompt-caching-architecture-guide/)
