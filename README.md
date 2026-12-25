@@ -106,7 +106,7 @@ python examples/verify_model_authenticity.py \
 
 ## Open-Source Desktop Software by 01gate
 
-- **[01GATE Player v1.01](https://github.com/01gate-dev/01gate-player)** ([Download & Overview](https://01gate.com/guides/soft/01gate-player/)) — Lightweight, ad-free **Liquid Glass** audio & video player for Windows, macOS & Linux built in a single readable Python/PyQt6 file (Auto-Mini PiP on `Alt+Tab`, hold-to-2× speed, 34 themes, ~55–90 MB RAM idle, GNU GPL v3.0).
+- **[01GATE Player v1.45](https://github.com/01gate-dev/01gate-player)** ([Download & Overview](https://01gate.com/guides/soft/01gate-player/)) — Lightweight, ad-free **Liquid Glass 4K** audio & video player for Windows (D3D11 zero-copy `libmpv`), macOS & Linux built in a single readable Python/PyQt6 file (Auto-Mini PiP on `Alt+Tab`, hold-to-2× speed, 36 themes, OLED `#000000`, GNU GPL v3.0).
 
 ## License
 
