@@ -74,6 +74,9 @@ python examples/verify_model_authenticity.py \
 
 ## Documentation & Engineering Playbooks
 
+- [AI SaaS / ChatGPT Wrapper: Double Your Profit With 70% Cheaper LLM APIs](https://01gate.com/guides/saas-chatgpt-wrapper-unit-economics-70-percent-cheaper-llm-api/)
+- [Claude Code CLI & Cursor Setup for Opus 5.6 / Sonnet 5.6 (70% OFF)](https://01gate.com/guides/claude-code-cli-cursor-opus-5-6-sonnet-5-6-setup/)
+- [Running Gemini Helium & Hydrogen Parallel Subagents (OpenAI SDK)](https://01gate.com/guides/gemini-helium-parallel-subagents-openai-sdk-guide/)
 - [OpenRouter Feels Expensive, Ollama Feels Slow? Hybrid Setup at 70% OFF](https://01gate.com/guides/openrouter-expensive-ollama-slow-unified-llm-gateway/)
 - [Claude Opus 5.6 vs Sonnet 5.6: What Changed vs 5.5 (70% OFF)](https://01gate.com/guides/claude-opus-5-6-vs-sonnet-5-6-pricing-benchmarks/)
 - [Claude 3D Builds & Opus 5.6: STL, 3MF & STEP Workflow](https://01gate.com/guides/claude-3d-builds-opus-5-6-stl-cad-workflow/)
